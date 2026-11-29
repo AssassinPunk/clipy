@@ -25,6 +25,11 @@ function stub(dir: string, name: string, mode = 0o755): string {
   return path;
 }
 
+/** `path` with forward slashes, which proc.ts reads as a path on every platform. */
+function slashes(path: string): string {
+  return path.replace(/\\/g, "/");
+}
+
 describe("findExecutable", () => {
   it("finds a name on PATH and returns null when it is missing", () => {
     const dir = tempDir();
@@ -46,7 +51,7 @@ describe("findExecutable", () => {
     const dir = tempDir();
     stub(dir, "tool");
     // Forward slashes work on every OS and are what this branch looks for.
-    const explicit = join(dir, "tool").replace(/\\/g, "/");
+    const explicit = slashes(join(dir, "tool"));
     expect(findExecutable(explicit, "linux", { PATH: "" })).toBe(explicit);
     expect(findExecutable("/definitely/not/here/tool", "linux", { PATH: dir })).toBeNull();
   });
@@ -95,7 +100,7 @@ describe("ffmpegPath", () => {
   it("prefers CLIPY_FFMPEG over a copy on PATH", () => {
     const onPath = tempDir();
     stub(onPath, "ffmpeg");
-    const chosen = stub(tempDir(), "mine-ffmpeg");
+    const chosen = slashes(stub(tempDir(), "mine-ffmpeg"));
     expect(ffmpegPath("linux", { PATH: onPath, CLIPY_FFMPEG: chosen })).toBe(chosen);
   });
 
@@ -124,7 +129,7 @@ describe("ffprobePath", () => {
     const onPath = tempDir();
     stub(onPath, "ffmpeg");
     stub(onPath, "ffprobe");
-    const chosen = stub(tempDir(), "mine-ffprobe");
+    const chosen = slashes(stub(tempDir(), "mine-ffprobe"));
     expect(ffprobePath("linux", { PATH: onPath, CLIPY_FFPROBE: chosen })).toBe(chosen);
     expect(ffprobePath("linux", { PATH: onPath, CLIPY_FFPROBE: "/nope/ffprobe" })).toBeNull();
   });
